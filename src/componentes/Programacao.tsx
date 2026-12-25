@@ -4,6 +4,7 @@ import { igreja } from "@/conteudo/igreja";
 import { destinos, externo, inscricao } from "@/config/rotas";
 import { chaveDia, moeda, partes, periodo } from "@/dados/datas";
 import { buscarProgramacao, futuros, separarDestaque, temFonte, type Encontro, type Evento } from "@/dados/programacao";
+import { temPainel } from "@/dados/painel";
 import { TentarNovamente } from "./TentarNovamente";
 
 const d = destinos(temFonte);
@@ -105,7 +106,7 @@ export async function Agenda({ limite }: { limite?: number }) {
 }
 
 /* ---------- Eventos ---------- */
-const dominios = (process.env.CAPAS_DOMINIOS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+const dominios = (process.env.CAPAS_DOMINIOS || "i.ibb.co").split(",").map((x) => x.trim()).filter(Boolean);
 export function Capa({ evento, sizes }: { evento: Evento; sizes: string }) {
   if (!evento.capa || !/^https:\/\//.test(evento.capa)) return null;
   const otimizada = dominios.includes(new URL(evento.capa).hostname);
@@ -140,9 +141,9 @@ export function Dados({ evento: e }: { evento: Evento }) {
   return <dl className="dados">{linhas.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>;
 }
 export function BotaoInscricao({ evento }: { evento: Evento }) {
-  const href = inscricao(evento.slug);
+  const href = inscricao(evento.slug, temPainel);
   if (evento.inscricoes !== "abertas") return null;
-  return href ? <a className="botao" href={href}>Fazer inscrição</a> : <a className="botao" href="#contato">Inscrever-se com a secretaria</a>;
+  return href ? <Link className="botao" href={href}>Fazer inscrição</Link> : <a className="botao" href="#contato">Inscrever-se com a secretaria</a>;
 }
 
 export async function Eventos({ completa }: { completa?: boolean }) {

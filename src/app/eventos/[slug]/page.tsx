@@ -5,22 +5,20 @@ import { TentarNovamente } from "@/componentes/TentarNovamente";
 import { BotaoInscricao, Capa, Dados } from "@/componentes/Programacao";
 import { externo, SITE_URL, slugSeguro } from "@/config/rotas";
 import { igreja } from "@/conteudo/igreja";
-import { buscarProgramacao, temFonte, type Evento } from "@/dados/programacao";
+import { buscarEvento, temFonte, type Evento } from "@/dados/programacao";
 
 type Props = { params: Promise<{ slug: string }> };
 
 async function carregar(slug: string) {
   if (!slugSeguro(slug)) notFound();
-  const p = await buscarProgramacao();
-  if (p.estado !== "ok") return { estado: p.estado, evento: null };
-  const evento = p.eventos.find((e) => e.slug === slug);
-  if (!evento) notFound();
-  return { estado: "ok" as const, evento };
+  const r = await buscarEvento(slug);
+  if (r.estado === "ok" && !r.evento) notFound();
+  return r;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { evento } = await carregar((await params).slug);
-  return evento ? { title: evento.nome, description: evento.descricao?.slice(0, 160) ?? `${evento.nome}, na ${igreja.nome}.` } : { title: "Evento" };
+  return evento ? { title: evento.nome, ...(evento.oculto && { robots: { index: false } }), description: evento.descricao?.slice(0, 160) ?? `${evento.nome}, na ${igreja.nome}.` } : { title: "Evento" };
 }
 
 function dadosEstruturados(e: Evento) {
@@ -57,6 +55,7 @@ export default async function PaginaEvento({ params }: Props) {
         <h1>{evento.nome}</h1>
         {evento.descricao && <p className="descricao">{evento.descricao}</p>}
         <Dados evento={evento} />
+        {evento.informacoes && <><h2>Mais informações</h2><p className="descricao">{evento.informacoes}</p></>}
         {evento.condicoes && <><h2>Condições de pagamento</h2><p className="descricao">{evento.condicoes}</p></>}
         {evento.parcelamento && <><h2>Parcelamento</h2><p className="descricao">{evento.parcelamento}</p></>}
         <div className="acoes"><BotaoInscricao evento={evento} /><Link className="seta" href="/eventos">Ver todos os eventos</Link></div>

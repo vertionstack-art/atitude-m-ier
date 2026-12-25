@@ -15,7 +15,11 @@ export const SITE_ATUAL: string | null =
 export const externo = (caminho: string) => (SITE_ATUAL ? SITE_ATUAL + caminho : null);
 
 export const slugSeguro = (slug: string) => /^[a-z0-9][a-z0-9-]{0,120}$/i.test(slug);
-export const inscricao = (slug: string) => externo(`/eventos/${encodeURIComponent(slug)}/inscricao`);
+/** Com o Painel ligado, a inscrição acontece aqui. Sem ele, segue no site atual. */
+export const inscricao = (slug: string, aqui: boolean) => {
+  const caminho = `/eventos/${encodeURIComponent(slug)}/inscricao`;
+  return aqui ? caminho : externo(caminho);
+};
 export const painel = externo("/admin");
 
 /** Agenda e eventos: página local quando há fonte de dados; senão, a página oficial. */

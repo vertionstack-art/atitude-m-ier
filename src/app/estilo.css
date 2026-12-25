@@ -307,6 +307,31 @@ main:focus, #contato:focus { outline: none; }
 .evento .acoes { margin-top: 32px; }
 @media (min-width: 1000px) { .evento:has(.capa) { grid-template-columns: 1fr 1fr; gap: 6vw; align-items: start; } .evento .capa { position: sticky; top: 24px; } }
 
+.inscricao h1 { font-size: clamp(34px, 3.8vw, 60px); overflow-wrap: anywhere; margin-top: 8px; }
+.formulario { display: grid; gap: 48px; justify-items: start; }
+.formulario > * { width: 100%; }
+.formulario > .botao { width: auto; }
+.formulario fieldset { margin: 0; padding: 0; border: 0; }
+.formulario > fieldset { display: grid; gap: 24px; }
+.formulario > fieldset > legend { padding: 0 0 20px; font-size: var(--t-medio); line-height: 1.15; letter-spacing: -0.025em; }
+.campo label, .campo > legend { display: block; padding: 0; font-weight: 500; line-height: 1.4; }
+.campo label > span, .campo > legend > span { color: var(--tinta-2); font-weight: 400; }
+.campo > input:not([type="checkbox"]), .campo > select, .campo > textarea {
+  width: 100%; min-height: 52px; margin-top: 8px; padding: 12px 16px; border: 1px solid var(--tinta-2); border-radius: 12px;
+  background: var(--suave); color: var(--tinta); font: inherit; line-height: 1.4;
+}
+.campo > textarea { display: block; resize: vertical; }
+.campo > [aria-invalid] { border: 2px solid var(--tinta); }
+.campo .erro { margin-top: 6px; font-size: 16px; font-weight: 600; }
+.campo .erro::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--destaque); }
+.ajuda { font-size: 16px; color: var(--tinta-2); }
+.formulario + .ajuda { margin-top: 20px; }
+.opcoes { margin-top: 8px; }
+.opcoes label { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 400; }
+.opcoes input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--tinta); }
+.pagamento:not(:has([value="credit_card"]:checked)) .parcelas { display: none; }
+.aviso.teste { margin-bottom: 40px; }
+
 /* =====================================================================
    8. COMO SE INSCREVER
    ===================================================================== */

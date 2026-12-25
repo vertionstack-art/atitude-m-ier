@@ -12,8 +12,10 @@
 - Política de Privacidade e Termos de Uso. No site atual são texto sem página. Como a inscrição coleta dados pessoais, vale providenciar antes de publicar.
 
 **Decisões técnicas**
-- Endereço para onde o site atual vai antes da troca de domínio (agenda, eventos, inscrição e painel continuam nele).
-- Agenda e eventos dentro do site novo são opcionais e hoje estão desligados: os botões levam ao site atual.
+- Endereço para onde o site atual vai antes da troca de domínio (o Painel continua nele).
+- Eventos, agenda e inscrição já funcionam no site novo com os dados do Painel (docs/DADOS.md). Falta incluir as variáveis na Vercel.
+- Antes de `INSCRICOES_ATIVAS=true`: fazer uma inscrição de teste autorizada e confirmar, no Supabase, para onde o Asaas devolve a pessoa depois do pagamento.
+- O questionário de alguns eventos pede dados de saúde (alergias, medicamentos). A Política de Privacidade precisa cobrir isso.
 
 **Conferido no site oficial em 25/12/2026**
 - Marca, laranja #FF6A00, textos institucionais, contatos e link da L2R vieram de lá.

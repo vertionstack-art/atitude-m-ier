@@ -1,6 +1,18 @@
 # Dados da agenda e dos eventos
 
-Sem `PROGRAMACAO_URL`, os botões levam às páginas oficiais do site atual. Com ela, o site lê um endereço que devolva este JSON:
+## Fonte principal: o Painel da igreja
+
+Com `SUPABASE_URL` e `SUPABASE_ANON_KEY`, o site lê os eventos do mesmo banco do site atual. O que for cadastrado no Painel aparece aqui em até 5 minutos.
+
+- Este projeto não cria tabelas nem altera eventos. Só lê e envia inscrições para a função `create-event-checkout`, a mesma do site atual.
+- "Mostrar no site" desligado: o evento sai da lista, mas abre pelo link direto. "Mostrar na agenda" controla a página Agenda.
+- `INSCRICOES_ATIVAS=true` libera inscrições reais, com cobrança pelo Asaas. Sem isso, o formulário confere os dados e não envia nada.
+- As três variáveis ficam na Vercel e, no computador, em `.env.local`. Nunca envie esse arquivo ao GitHub nem use a chave `service_role`.
+- Depois de mudar uma variável na Vercel, publique de novo.
+
+## Fonte alternativa: um endereço JSON
+
+Se `PROGRAMACAO_URL` estiver preenchida, ela vale no lugar do Painel. Sem nenhuma das duas, os botões levam às páginas oficiais do site atual. Com ela, o site lê um endereço que devolva este JSON:
 
 ```json
 {
@@ -22,4 +34,4 @@ Sem `PROGRAMACAO_URL`, os botões levam às páginas oficiais do site atual. Com
 - Evento de vários dias continua visível até o fim do último dia.
 - Falha de leitura mostra erro com nova tentativa. Lista vazia mostra "Agenda em atualização".
 - `PROGRAMACAO_URL` precisa existir na Vercel antes do build. Depois de incluir ou remover, publique de novo.
-- A inscrição continua em `NEXT_PUBLIC_SITE_ATUAL/eventos/:slug/inscricao`.
+- Com essa fonte, a inscrição continua em `NEXT_PUBLIC_SITE_ATUAL/eventos/:slug/inscricao`.

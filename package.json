@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "tipos": "next typegen && tsc --noEmit",
-    "teste": "npm run build && PASTA_BUILD=.next-teste PROGRAMACAO_URL=http://localhost:4999/dados PROGRAMACAO_CACHE_SEGUNDOS=0 npm run build && playwright test",
+    "teste": "PASTA_BUILD=.next-teste/sem SUPABASE_URL= SUPABASE_ANON_KEY= PROGRAMACAO_URL= npm run build && PASTA_BUILD=.next-teste/com SUPABASE_URL= SUPABASE_ANON_KEY= PROGRAMACAO_URL=http://localhost:4999/dados PROGRAMACAO_CACHE_SEGUNDOS=0 npm run build && playwright test",
     "cenas": "node scripts/cenas-provisorias.mjs"
   },
   "dependencies": {

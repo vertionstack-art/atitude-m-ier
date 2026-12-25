@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // Domínios de onde as capas oficiais dos eventos podem ser carregadas (separados por vírgula).
-const dominios = (process.env.CAPAS_DOMINIOS ?? "").split(",").map((d) => d.trim()).filter(Boolean);
+const dominios = (process.env.CAPAS_DOMINIOS || "i.ibb.co").split(",").map((d) => d.trim()).filter(Boolean);
 
 const config: NextConfig = {
   images: {

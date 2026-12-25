@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { fimDe, lerData } from "./datas";
 import { slugSeguro } from "@/config/rotas";
+import { lerEventoDoPainel, lerPainel, temPainel } from "./painel";
 
 /** Contrato de dados da programação. Descrito em docs/DADOS.md. */
 export type Situacao = "abertas" | "encerradas" | "esgotadas";
@@ -21,6 +22,11 @@ export type Evento = {
   inscricoesAte?: string | null;
   parcelamento?: string | null;
   condicoes?: string | null;
+  /** Só vêm do Painel. */
+  id?: string | null;
+  informacoes?: string | null;
+  parcelas?: number | null;
+  oculto?: boolean;
 };
 export type Encontro = { id: string; titulo: string; inicio: string; fim?: string | null; local?: string | null; eventoSlug?: string | null };
 
@@ -30,7 +36,7 @@ export type Programacao =
   | { estado: "ok"; agenda: Encontro[]; eventos: Evento[] };
 
 const url = process.env.PROGRAMACAO_URL;
-export const temFonte = Boolean(url);
+export const temFonte = Boolean(url) || temPainel;
 
 const texto = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
 const numero = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
@@ -44,6 +50,7 @@ function lerEvento(b: Record<string, unknown>): Evento | null {
     slug, nome, inicio, fim: data(b.fim), local: texto(b.local), descricao: texto(b.descricao), capa: texto(b.capa),
     preco: numero(b.preco), gratuito: b.gratuito === true, vagas: numero(b.vagas), inscricoes: situacao,
     inscricoesAte: data(b.inscricoesAte), parcelamento: texto(b.parcelamento), condicoes: texto(b.condicoes),
+    id: texto(b.id), informacoes: texto(b.informacoes), parcelas: numero(b.parcelas), oculto: b.oculto === true,
   };
   if (e.inscricoes === "abertas" && e.vagas === 0) e.inscricoes = "esgotadas";
   if (e.inscricoes === "abertas" && e.inscricoesAte && fimDe(e.inscricoesAte, e.inscricoesAte) < Date.now()) e.inscricoes = "encerradas";
@@ -58,20 +65,25 @@ function lerEncontro(b: Record<string, unknown>, i: number): Encontro | null {
 
 const porData = (a: { inicio: string }, b: { inicio: string }) => lerData(a.inicio)!.instante.getTime() - lerData(b.inicio)!.instante.getTime();
 
+async function lerArquivo(endereco: string) {
+  const segundos = Number(process.env.PROGRAMACAO_CACHE_SEGUNDOS ?? 300);
+  const r = await fetch(endereco, {
+    headers: { accept: "application/json" },
+    signal: AbortSignal.timeout(8000),
+    ...(segundos > 0 ? { next: { revalidate: segundos } } : { cache: "no-store" as const }),
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const j = await r.json();
+  if (!Array.isArray(j?.agenda) || !Array.isArray(j?.eventos)) throw new Error("formato inesperado");
+  return j as { agenda: Record<string, unknown>[]; eventos: Record<string, unknown>[] };
+}
+
 /** Falha de leitura vira "erro"; lista vazia continua "ok". As duas situações nunca se confundem. */
 export const buscarProgramacao = cache(async (): Promise<Programacao> => {
-  if (!url) return { estado: "sem-fonte" };
+  if (!temFonte) return { estado: "sem-fonte" };
   await connection(); // sempre avaliada na visita: uma falha momentânea não fica gravada na página
   try {
-    const segundos = Number(process.env.PROGRAMACAO_CACHE_SEGUNDOS ?? 300);
-    const r = await fetch(url, {
-      headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(8000),
-      ...(segundos > 0 ? { next: { revalidate: segundos } } : { cache: "no-store" as const }),
-    });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const j = await r.json();
-    if (!Array.isArray(j?.agenda) || !Array.isArray(j?.eventos)) throw new Error("formato inesperado");
+    const j = url ? await lerArquivo(url) : await lerPainel();
     return {
       estado: "ok",
       agenda: (j.agenda as Record<string, unknown>[]).map(lerEncontro).filter((x) => x !== null).sort(porData),
@@ -80,6 +92,22 @@ export const buscarProgramacao = cache(async (): Promise<Programacao> => {
   } catch (e) {
     console.error("Programação indisponível:", e instanceof Error ? e.message : e);
     return { estado: "erro" };
+  }
+});
+
+/** Um evento pelo link direto. "atual" ignora a memória e serve para conferir vagas na inscrição. */
+export const buscarEvento = cache(async (slug: string, atual = false): Promise<{ estado: Programacao["estado"]; evento: Evento | null }> => {
+  if (url || !temPainel) {
+    const p = await buscarProgramacao();
+    return { estado: p.estado, evento: p.estado === "ok" ? (p.eventos.find((e) => e.slug === slug) ?? null) : null };
+  }
+  await connection();
+  try {
+    const linha = await lerEventoDoPainel(slug, atual);
+    return { estado: "ok", evento: linha && lerEvento(linha) };
+  } catch (e) {
+    console.error("Evento indisponível:", e instanceof Error ? e.message : e);
+    return { estado: "erro", evento: null };
   }
 });
 
